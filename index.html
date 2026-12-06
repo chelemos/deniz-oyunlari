@@ -9,7 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Deniz">
 <meta name="theme-color" content="#fff7e6">
 <title>Deniz'in Oyunları</title>
-<link rel="apple-touch-icon" id="dokunmaIkonu" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-180.png">
 <style>
 * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #fff7e6; touch-action: none; overscroll-behavior: none; }
@@ -1333,14 +1335,10 @@ const ETK = {
 };
 
 // ======================================================================= ana ekran simgesi ve başlangıç
-(function dokunmaIkonu() {
-  try {
-    const c = document.createElement('canvas'); c.width = c.height = 180;
-    const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#bde0fe'); gr.addColorStop(1, '#ffd6a5');
-    g.fillStyle = gr; g.fillRect(0, 0, 180, 180); ikon(g, 'ari', 90, 96, 140);
-    document.getElementById('dokunmaIkonu').href = c.toDataURL('image/png');
-  } catch (e) { /* yok */ }
-})();
+// İnternetsiz çalışma (Android'de "Uygulamayı yükle" de bunu ister); yalnız https ya da bilgisayarda denerken
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 olcekle();
 anaEkran();
 </script>
