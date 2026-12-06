@@ -1,4 +1,5 @@
-// Deniz'in Oyunları: internetsiz çalışma. Önce ağdan dener (3 sn), olmazsa kayıtlı kopyayı verir.
+// Deniz'in Oyunları: internetsiz çalışma. Önce ağa sorar; kayıtlı kopya varsa ağı en çok 3 sn bekler,
+// yoksa (ilk açılış) ağın sonunu bekler. Yeni sürümde SURUM değişir, eski kopyalar silinir.
 const SURUM = "do-1";
 const DOSYALAR = ["./", "index.html", "manifest.webmanifest", "ikon/ikon-180.png", "ikon/ikon-192.png", "ikon/ikon-512.png"];
 
@@ -14,21 +15,18 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const istek = e.request;
-  if (istek.method !== "GET" || new URL(istek.url).origin !== location.origin) return;
+  // ses/görüntü parça istekleri (Range) ve başka sitelere gidenler tarayıcıya kalır
+  if (istek.method !== "GET" || istek.headers.has("range") || new URL(istek.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const onbellek = await caches.open(SURUM);
-    try {
-      const cevap = await Promise.race([
-        fetch(istek),
-        new Promise((_, red) => setTimeout(() => red(new Error("zaman aşımı")), 3000)),
-      ]);
-      if (cevap.ok) onbellek.put(istek, cevap.clone());
+    const kayitli = await onbellek.match(istek, { ignoreSearch: true })
+      || (istek.mode === "navigate" ? await onbellek.match("index.html") : undefined);
+    const ag = fetch(istek).then(cevap => {
+      if (cevap.status === 200) onbellek.put(istek, cevap.clone()).catch(() => {});
       return cevap;
-    } catch (hata) {
-      const kayitli = await onbellek.match(istek, { ignoreSearch: true })
-        || (istek.mode === "navigate" ? await onbellek.match("index.html") : undefined);
-      if (kayitli) return kayitli;
-      throw hata;
-    }
+    });
+    ag.catch(() => {});
+    if (!kayitli) return ag;
+    return Promise.race([ag, new Promise(ok => setTimeout(() => ok(kayitli), 3000))]).catch(() => kayitli);
   })());
 });

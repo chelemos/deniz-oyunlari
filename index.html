@@ -55,9 +55,18 @@ body { position: fixed; inset: 0; font-family: ui-rounded, "SF Pro Rounded", sys
 .harfKutu { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 900; color: #ced4da; border-radius: 20px; background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.1); }
 .harfKutu.simdi { box-shadow: 0 0 0 6px #ffd166, 0 6px 0 rgba(0,0,0,.1); color: #adb5bd; }
 .isaret { position: absolute; font-weight: 900; color: #e76f51; text-align: center; }
+/* Telefon dik tutulunca: oyunlar yatay, ekran çok küçülür. Yazı yok (Deniz okumuyor): dönen telefon resmi. iPad'de çıkmaz. */
+#cevir { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #cevir { display: flex; position: fixed; inset: 0; z-index: 9999; align-items: center; justify-content: center;
+    background: linear-gradient(#bde0fe, #ffd6a5); }
+  #cevir svg { width: 46vw; animation: cevirDon 2.4s ease-in-out infinite; }
+}
+@keyframes cevirDon { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
 </style>
 </head>
 <body>
+<div id="cevir" aria-label="Telefonu yan çevir"><svg viewBox="0 0 100 160"><rect x="8" y="6" width="84" height="148" rx="14" fill="#3d3a4b"/><rect x="15" y="20" width="70" height="116" rx="4" fill="#fff7e6"/><circle cx="50" cy="146" r="5" fill="#fff7e6"/><g transform="translate(50 78) scale(.42)"><ellipse rx="50" ry="34" fill="#ffd60a" stroke="#3d2b1f" stroke-width="7"/><rect x="-14" y="-34" width="11" height="68" fill="#3d2b1f"/><rect x="8" y="-34" width="11" height="68" fill="#3d2b1f"/></g></svg></div>
 <div id="sahne"></div>
 <script>
 'use strict';
