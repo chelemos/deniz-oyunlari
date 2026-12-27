@@ -1,6 +1,6 @@
 // Deniz'in Oyunları: internetsiz çalışma. Önce ağa sorar; kayıtlı kopya varsa ağı en çok 3 sn bekler,
 // yoksa (ilk açılış) ağın sonunu bekler. Yeni sürümde SURUM değişir, eski kopyalar silinir.
-const SURUM = "do-1";
+const SURUM = "do-2";
 const DOSYALAR = ["./", "index.html", "manifest.webmanifest", "ikon/ikon-180.png", "ikon/ikon-192.png", "ikon/ikon-512.png"];
 
 self.addEventListener("install", e => {
